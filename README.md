@@ -1,9 +1,8 @@
-# rag-graph-agentic-demo
+# Comparing vector, graph and agentic RAG
 
-An offline, dependency-light comparison of the three dominant RAG
-architectures — **standard (vector) RAG**, **Graph RAG**, and **Agentic
-RAG** — on one shared mini-corpus of infrastructure facts. No LLM or API
-key required: the point is to make the *retrieval* differences observable.
+Compare vector retrieval, graph traversal and agent-directed retrieval
+on one shared corpus of infrastructure facts. The examples run offline
+without a language model or API key.
 
 ## The core idea
 
@@ -41,32 +40,7 @@ from the seed entity recovers the whole chain.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Q[Query] --> V[Vector RAG]
-    Q --> G[Graph RAG]
-    Q --> A[Agentic RAG]
-
-    subgraph V1 [vector path]
-        V --> TF[TF-IDF cosine top-k] --> C1[retrieved chunks]
-    end
-
-    subgraph G1 [graph path]
-        G --> SE[find seed entities] --> BFS[BFS traversal] --> C2[facts along paths]
-    end
-
-    subgraph A1 [agentic path]
-        A --> PL[planner: which tool?]
-        PL -->|relational query| BFS
-        PL -->|direct lookup| TF
-        PL --> OB[observe: enough context?] --> PL
-        OB --> C3[gathered context]
-    end
-
-    KG[(knowledge graph<br/>built at indexing)] --- BFS
-    DOCS[(corpus.py)] --- TF
-    DOCS -->|entity/relation extraction| KG
-```
+![Comparing vector, graph and agentic RAG · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
