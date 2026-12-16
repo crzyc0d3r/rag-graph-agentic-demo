@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1186" height="809" viewBox="0 0 1186 809" role="img" aria-labelledby="title description">
+  <title id="title">Comparing vector, graph and agentic RAG · Architecture and data flow</title>
+  <desc id="description">Query → Vector RAG. Query → Graph RAG. Query → Agentic RAG. Vector RAG → TF-IDF cosine top-k. TF-IDF cosine top-k → retrieved chunks. Graph RAG → find seed entities. find seed entities → BFS traversal. BFS traversal → facts along paths. Agentic RAG → planner: which tool?. planner: which tool? → BFS traversal (relational query). planner: which tool? → TF-IDF cosine top-k (direct lookup). planner: which tool? → observe: enough context?. observe: enough context? → planner: which tool?. observe: enough context? → gathered context. knowledge graph built at indexing — BFS traversal. corpus.py — TF-IDF cosine top-k. corpus.py → knowledge graph built at indexing (entity/relation extraction).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-rank" class="glyph"><path d="M6 9h36M6 24h26M6 39h15" stroke-width="6"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+  </defs>
+  <rect x="1" y="1" width="1184" height="807" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="302" y="99.99" width="292" height="649" rx="17"/>
+    <rect class="panel" x="862" y="99.99" width="264" height="649" rx="17"/>
+    <rect class="panel" x="8" y="319.99" width="286" height="429" rx="17"/>
+    <g class="gray"><path d="M374.67,54.63 C347.49,64.73 317.97,79.37 296,99.99 215.52,175.53 169.56,300.78 149.4,368.34" class="edge-bg"/><path d="M374.67,54.63 C347.49,64.73 317.97,79.37 296,99.99 215.52,175.53 169.56,300.78 149.4,368.34" class="edge"/><polygon class="arrow" points="152.91,369.18 146.58,378.07 145.99,367.17"/></g>
+    <g class="gray"><path d="M521.43,42.94 C591.91,51.96 700.7,69.52 791,99.99 832.89,114.13 877.2,135.85 912.49,154.96" class="edge-bg"/><path d="M521.43,42.94 C591.91,51.96 700.7,69.52 791,99.99 832.89,114.13 877.2,135.85 912.49,154.96" class="edge"/><polygon class="arrow" points="913.83,151.59 921.13,159.7 910.36,157.91"/></g>
+    <g class="gray"><path d="M448,68.15 C448,91.13 448,122.08 448,147.66" class="edge-bg"/><path d="M448,68.15 C448,91.13 448,122.08 448,147.66" class="edge"/><polygon class="arrow" points="451.61,147.37 448,157.67 444.4,147.37"/></g>
+    <g class="gray"><path d="M139.93,450.11 C141.93,472.58 144.59,502.62 146.8,527.61" class="edge-bg"/><path d="M139.93,450.11 C141.93,472.58 144.59,502.62 146.8,527.61" class="edge"/><polygon class="arrow" points="150.38,527.14 147.7,537.72 143.2,527.78"/></g>
+    <g class="gray"><path d="M151,610.21 C151,621.57 151,634.51 151,646.76" class="edge-bg"/><path d="M151,610.21 C151,621.57 151,634.51 151,646.76" class="edge"/><polygon class="arrow" points="154.61,646.46 151,656.76 147.4,646.46"/></g>
+    <g class="gray"><path d="M982.97,230.1 C985.16,266.67 988.69,325.87 991.16,367.41" class="edge-bg"/><path d="M982.97,230.1 C985.16,266.67 988.69,325.87 991.16,367.41" class="edge"/><polygon class="arrow" points="994.76,367.14 991.77,377.64 987.56,367.57"/></g>
+    <g class="gray"><path d="M991.9,450.11 C990.48,472.58 988.58,502.62 987,527.61" class="edge-bg"/><path d="M991.9,450.11 C990.48,472.58 988.58,502.62 987,527.61" class="edge"/><polygon class="arrow" points="990.61,527.66 986.36,537.71 983.41,527.21"/></g>
+    <g class="gray"><path d="M986.84,610.21 C987.81,621.57 988.92,634.51 989.96,646.76" class="edge-bg"/><path d="M986.84,610.21 C987.81,621.57 988.92,634.51 989.96,646.76" class="edge"/><polygon class="arrow" points="993.53,646.2 990.82,656.77 986.35,646.82"/></g>
+    <g class="gray"><path d="M448,230.1 C448,266.67 448,325.87 448,367.41" class="edge-bg"/><path d="M448,230.1 C448,266.67 448,325.87 448,367.41" class="edge"/><polygon class="arrow" points="451.61,367.33 448,377.63 444.4,367.33"/></g>
+    <g class="gray"><path d="M512.4,450.44 C555.46,471.6 613.93,498.07 668,514.99 736,536.28 814.72,551.25 876.58,560.91" class="edge-bg"/><path d="M512.4,450.44 C555.46,471.6 613.93,498.07 668,514.99 736,536.28 814.72,551.25 876.58,560.91" class="edge"/><polygon class="arrow" points="876.79,557.3 886.42,562.42 875.7,564.43"/></g>
+    <g class="gray"><path d="M353.41,450.39 C338.13,457.91 323.06,466.76 310,476.99 293.28,490.09 297.58,501.7 281,514.99 271.94,522.25 261.85,528.86 251.42,534.82" class="edge-bg"/><path d="M353.41,450.39 C338.13,457.91 323.06,466.76 310,476.99 293.28,490.09 297.58,501.7 281,514.99 271.94,522.25 261.85,528.86 251.42,534.82" class="edge"/><polygon class="arrow" points="253.3,537.9 242.52,539.63 249.87,531.56"/></g>
+    <g class="gray"><path d="M440.21,450.11 C438.82,471.42 438.97,499.54 440.48,523.7" class="edge-bg"/><path d="M440.21,450.11 C438.82,471.42 438.97,499.54 440.48,523.7" class="edge"/><polygon class="arrow" points="444.06,523.29 441.25,533.84 436.87,523.84"/></g>
+    <g class="gray"><path d="M459.04,537.76 C460.23,515.74 459.9,487.64 458.25,464.09" class="edge-bg"/><path d="M459.04,537.76 C460.23,515.74 459.9,487.64 458.25,464.09" class="edge"/><polygon class="arrow" points="454.67,464.6 457.39,454.03 461.86,463.99"/></g>
+    <g class="gray"><path d="M451,614.33 C451,624.54 451,635.74 451,646.43" class="edge-bg"/><path d="M451,614.33 C451,624.54 451,635.74 451,646.43" class="edge"/><polygon class="arrow" points="454.61,646.33 451,656.63 447.4,646.33"/></g>
+    <g class="gray"><path d="M788.67,454.43 C831.55,480.9 888.52,516.06 929.86,541.58" class="edge-bg"/><path d="M788.67,454.43 C831.55,480.9 888.52,516.06 929.86,541.58" class="edge"/></g>
+    <g class="gray"><path d="M616.1,224.78 C610.66,226.57 605.26,228.32 600,229.99 465.72,272.69 401.17,226.21 296,319.99 247.7,363.06 270.9,397.68 239,453.99 221.27,485.29 196.96,518.14 178.39,541.7" class="edge-bg"/><path d="M616.1,224.78 C610.66,226.57 605.26,228.32 600,229.99 465.72,272.69 401.17,226.21 296,319.99 247.7,363.06 270.9,397.68 239,453.99 221.27,485.29 196.96,518.14 178.39,541.7" class="edge"/></g>
+    <g class="gray"><path d="M701.71,230.1 C706.75,265.58 714.83,322.36 720.7,363.64" class="edge-bg"/><path d="M701.71,230.1 C706.75,265.58 714.83,322.36 720.7,363.64" class="edge"/><polygon class="arrow" points="724.24,362.94 722.12,373.64 717.1,363.95"/></g>
+    <rect fill="var(--cluster)" x="88" y="323.99" width="126" height="34" rx="8"/><text x="151" y="346.59" class="head">vector path</text>
+    <rect fill="var(--cluster)" x="932.5" y="103.99" width="123" height="34" rx="8"/><text x="994" y="126.59" class="head">graph path</text>
+    <rect fill="var(--cluster)" x="380.5" y="103.99" width="135" height="34" rx="8"/><text x="448" y="126.59" class="head">agentic path</text>
+    <g class="ink"><rect class="node" x="375" y="-0.01" width="146" height="68" rx="14"/><circle class="well" cx="406" cy="33.99" r="20"/><use xlink:href="#i-search" transform="translate(392.8,20.79) scale(.55)"/><text x="469" y="39.99" class="main">Query</text></g>
+    <g class="green"><rect class="node" x="48.5" y="381.99" width="177" height="68" rx="14"/><circle class="well" cx="79.5" cy="415.99" r="20"/><use xlink:href="#i-grid" transform="translate(66.3,402.79) scale(.55)"/><text x="158" y="421.99" class="main">Vector RAG</text></g>
+    <g class="blue"><rect class="node" x="894.5" y="161.99" width="173" height="68" rx="14"/><circle class="well" cx="925.5" cy="195.99" r="20"/><use xlink:href="#i-graph" transform="translate(912.3,182.79) scale(.55)"/><text x="1002" y="201.99" class="main">Graph RAG</text></g>
+    <g class="violet"><rect class="node" x="355" y="161.99" width="186" height="68" rx="14"/><circle class="well" cx="386" cy="195.99" r="20"/><use xlink:href="#i-chip" transform="translate(372.8,182.79) scale(.55)"/><text x="469" y="201.99" class="main">Agentic RAG</text></g>
+    <g class="green"><rect class="node" x="28" y="541.99" width="246" height="68" rx="14"/><circle class="well" cx="59" cy="575.99" r="20"/><use xlink:href="#i-rank" transform="translate(45.8,562.79) scale(.55)"/><text x="172" y="581.99" class="main">TF-IDF cosine top-k</text></g>
+    <g class="blue"><rect class="node" x="41" y="660.99" width="220" height="68" rx="14"/><circle class="well" cx="72" cy="694.99" r="20"/><use xlink:href="#i-search" transform="translate(58.8,681.79) scale(.55)"/><text x="172" y="700.99" class="main">retrieved chunks</text></g>
+    <g class="blue"><rect class="node" x="882" y="381.99" width="224" height="68" rx="14"/><circle class="well" cx="913" cy="415.99" r="20"/><use xlink:href="#i-search" transform="translate(899.8,402.79) scale(.55)"/><text x="1015" y="421.99" class="main">find seed entities</text></g>
+    <g class="blue"><rect class="node" x="890.5" y="541.99" width="187" height="68" rx="14"/><circle class="well" cx="921.5" cy="575.99" r="20"/><use xlink:href="#i-stack" transform="translate(908.3,562.79) scale(.55)"/><text x="1005" y="581.99" class="main">BFS traversal</text></g>
+    <g class="green"><rect class="node" x="882" y="660.99" width="224" height="68" rx="14"/><circle class="well" cx="913" cy="694.99" r="20"/><use xlink:href="#i-check" transform="translate(899.8,681.79) scale(.55)"/><text x="1015" y="700.99" class="main">facts along paths</text></g>
+    <g class="amber"><rect class="node" x="322" y="381.99" width="252" height="68" rx="14"/><circle class="well" cx="353" cy="415.99" r="20"/><use xlink:href="#i-split" transform="translate(339.8,402.79) scale(.55)"/><text x="469" y="421.99" class="main">planner: which tool?</text></g>
+    <g class="amber"><rect class="node" x="340.5" y="537.99" width="221" height="76" rx="14"/><circle class="well" cx="371.5" cy="575.99" r="20"/><use xlink:href="#i-split" transform="translate(358.3,562.79) scale(.55)"/><text x="472" y="570.49" class="main">observe: enough</text><text x="472" y="593.49" class="main">context?</text></g>
+    <g class="green"><rect class="node" x="338.5" y="660.99" width="225" height="68" rx="14"/><circle class="well" cx="369.5" cy="694.99" r="20"/><use xlink:href="#i-check" transform="translate(356.3,681.79) scale(.55)"/><text x="472" y="700.99" class="main">gathered context</text></g>
+    <g class="green"><rect class="node" x="614" y="377.99" width="228" height="76" rx="14"/><circle class="well" cx="645" cy="415.99" r="20"/><use xlink:href="#i-db" transform="translate(631.8,402.79) scale(.55)"/><text x="749" y="410.49" class="main">knowledge graph</text><text x="749" y="433.49" class="sub">built at indexing</text></g>
+    <g class="ink"><rect class="node" x="616.5" y="161.99" width="161" height="68" rx="14"/><circle class="well" cx="647.5" cy="195.99" r="20"/><use xlink:href="#i-db" transform="translate(634.3,182.79) scale(.55)"/><text x="718" y="201.99" class="main">corpus.py</text></g>
+    <g class="gray"><rect class="pill" x="672" y="480.99" width="144" height="30" rx="10"/><text x="744" y="501.59" class="badge">relational query</text></g>
+    <g class="gray"><rect class="pill" x="314" y="480.99" width="125" height="30" rx="10"/><text x="376.5" y="501.59" class="badge">direct lookup</text></g>
+    <g class="gray"><rect class="pill" x="716.5" y="256.99" width="133" height="51" rx="10"/><text x="783" y="277.59" class="badge">entity/relation</text><text x="783" y="298.59" class="badge">extraction</text></g>
+  </g>
+</svg>
